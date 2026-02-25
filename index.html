@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Birthday Surprise</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    font-family:Arial, Helvetica, sans-serif;
+    overflow:hidden;
+    background: linear-gradient(45deg,#e0f7ff,#b3e5fc,#81d4fa);
+    background-size: 400% 400%;
+    animation: gradientMove 60s infinite alternate;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+@keyframes gradientMove{
+    from{background-position:0% 50%;}
+    to{background-position:100% 50%;}
+}
+
+.screen{
+    text-align:center;
+    padding:40px;
+    border-radius:25px;
+    max-width:700px;
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.15);
+    box-shadow:0 15px 40px rgba(0,0,0,0.4);
+    color:black;
+}
+
+#countdownScreen{display:none;}
+#heartBreak#bigHeart {
+  animation: breakHeart 5s ease forwards;
+}
+#final{display:none;}
+
+.sliderBox{width:300px;margin:auto;}
+input[type=range]{width:100%;}
+
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    background:#1e90ff;
+    color:white;
+    cursor:pointer;
+}
+
+/* HEART SHARDS */
+.shard{
+    position:absolute;
+    width:14px;
+    height:14px;
+    background:#4da6ff;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    animation:shatter 1.2s forwards;
+}
+
+@keyframes shatter{
+    from{transform:translate(0,0) rotate(0deg);opacity:1;}
+    to{
+        transform:translate(
+            calc(-300px + 600px * var(--x)),
+            calc(-300px + 600px * var(--y))
+        ) rotate(720deg);
+        opacity:0;
+    }
+}
+
+/* FLOATING */
+.float{
+    position:absolute;
+    font-size:28px;
+    animation: rise linear infinite;
+}
+@keyframes rise{
+    from{transform:translateY(100vh);opacity:1;}
+    to{transform:translateY(-10vh);opacity:0;}
+}
+
+/* SPARK */
+.spark{
+    position:absolute;
+    font-size:18px;
+    animation:sparkle 1.5s forwards;
+}
+@keyframes sparkle{
+    from{transform:scale(0);opacity:1;}
+    to{transform:scale(3);opacity:0;}
+}
+
+/* CONFETTI */
+.confetti{
+    position:absolute;
+    width:8px;
+    height:14px;
+    animation:fall 3s linear forwards;
+}
+@keyframes fall{
+    from{transform:translateY(-20px);}
+    to{transform:translateY(100vh) rotate(720deg);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- COUNTDOWN -->
+<div id="countdownScreen" class="screen">
+    <h2>Unlocking your surprise...</h2>
+    <div id="timer"></div>
+</div>
+
+<!-- SLIDER -->
+<div id="stage1" class="screen">
+<h2>Unlock your birthday surprise 🎁</h2>
+<p>Slide to reveal</p>
+<div class="sliderBox">
+<input type="range" min="0" max="100" value="0"
+oninput="checkSlide(this.value)">
+</div>
+</div>
+
+<!-- HEART BREAK -->
+<div id="heartBreak" class="screen">
+<svg id="bigHeart" viewBox="0 0 32 29.6" width="220">
+<path fill="#4da6ff"
+d="M23.6,0c-3.4,0-6.4,2-7.6,5
+C14.8,2,11.8,0,8.4,0
+C3.8,0,0,3.8,0,8.4
+c0,9.1,16,21.2,16,21.2
+s16-12.1,16-21.2
+C32,3.8,28.2,0,23.6,0z"/>
+</svg>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="screen">
+<h1>🎉 Happy Birthday, Casilda 🎉</h1>
+
+<p style="text-align:left; line-height:1.6;">
+Today, I just want you to smile, feel valued, and remember how special you truly are.
+You were never just a chapter in my life, you were a part of my story that shaped me, taught me, and left memories I’ll always carry with warmth.<br><br>
+
+I sincerely wish you a future filled with happiness, peace, and beautiful experiences.
+I hope you find someone who stands beside you with patience, kindness, and love, someone who understands your heart and treasures you the way you deserve.<br><br>
+
+Even if I’m no longer the person walking that path with you, I’m genuinely happy knowing you’re living your life in your own way. Loving someone doesn’t always mean holding on, sometimes it means wishing them the best, even from a distance.<br><br>
+
+Thank you for everything you were in my life. I’ll always wish you well.
+Have a beautiful birthday, and take care of yourself.<br><br>
+
+<b>Yours obediently ̷K̷̷u̷̷t̷̷t̷̷y̷ ̷b̷̷o̷̷y̷  god sutta kuruvi.</b>
+</p>
+
+<br>
+<button onclick="playMusic()">▶ Play Music</button>
+
+<audio id="music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+</div>
+
+<script>
+
+// UNLOCK TIME IST
+const unlockTime = new Date("2026-02-26T08:20:00+05:30");
+const now = new Date();
+
+if(now < unlockTime){
+    document.getElementById("stage1").style.display="none";
+    document.getElementById("countdownScreen").style.display="block";
+
+    const timer = document.getElementById("timer");
+
+    setInterval(()=>{
+        const diff = unlockTime - new Date();
+        if(diff <= 0){ location.reload(); }
+
+        const days = Math.floor(diff / (1000*60*60*24));
+        const hours = Math.floor((diff/(1000*60*60)) % 24);
+        const minutes = Math.floor((diff/(1000*60)) % 60);
+        const seconds = Math.floor((diff/1000) % 60);
+
+        timer.innerHTML =
+        days+"d "+hours+"h "+minutes+"m "+seconds+"s";
+    },1000);
+}
+
+// SLIDER
+function checkSlide(val){
+    if(val > 95){
+        startFinal();
+    }
+}
+
+function startFinal(){
+    document.getElementById("stage1").style.display="none";
+    document.getElementById("heartBreak").style.display="block";
+
+    let heart = document.getElementById("bigHeart");
+    let rect = heart.getBoundingClientRect();
+
+    for(let i=0;i<100;i++){
+        let shard=document.createElement("div");
+        shard.className="shard";
+        shard.style.left=(rect.left+rect.width/2)+"px";
+        shard.style.top=(rect.top+rect.height/2)+"px";
+        shard.style.setProperty("--x",Math.random());
+        shard.style.setProperty("--y",Math.random());
+        document.body.appendChild(shard);
+        setTimeout(()=>shard.remove(),1200);
+    }
+
+    heart.style.opacity="0";
+
+    setTimeout(()=>{
+        document.getElementById("heartBreak").style.display="none";
+        document.getElementById("final").style.display="block";
+        floating();
+        sparkles();
+        confetti();
+    },1200);
+}
+
+// MUSIC
+function playMusic(){
+    document.getElementById("music").play();
+}
+
+// ANIMATIONS
+function floating(){
+    setInterval(()=>{
+        let f=document.createElement("div");
+        f.className="float";
+        f.innerText=Math.random()>0.5?"💙":"✨";
+        f.style.left=Math.random()*100+"vw";
+        f.style.animationDuration=(4+Math.random()*3)+"s";
+        document.body.appendChild(f);
+        setTimeout(()=>f.remove(),7000);
+    },300);
+}
+
+function sparkles(){
+    setInterval(()=>{
+        let s=document.createElement("div");
+        s.className="spark";
+        s.innerText="✨";
+        s.style.left=Math.random()*100+"vw";
+        s.style.top=Math.random()*100+"vh";
+        document.body.appendChild(s);
+        setTimeout(()=>s.remove(),1500);
+    },300);
+}
+
+function confetti(){
+    for(let i=0;i<120;i++){
+        let c=document.createElement("div");
+        c.className="confetti";
+        c.style.left=Math.random()*100+"vw";
+        c.style.background=["#4da6ff","#1e90ff","#00c3ff","#ffffff"][Math.floor(Math.random()*4)];
+        c.style.animationDelay=Math.random()*2+"s";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),3000);
+    }
+}
+</script>
+
+</body>
+</html>
